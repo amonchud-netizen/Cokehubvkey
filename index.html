@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -6,73 +7,188 @@
 <title>Coke Hub</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;text-align:center;padding:24px}
+body{
+  margin:0;min-height:100vh;background:#000;color:#fff;
+  font-family:system-ui,sans-serif;display:grid;
+  place-items:center;text-align:center;padding:24px
+}
 main{width:100%;max-width:340px;animation:entra .6s}
-h1{font-size:3.2rem;font-style:italic;text-decoration:underline #e3162b}
-a,button,code{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:99px;font-size:1.1rem;font-weight:700;text-decoration:none;background:#e3162b;color:#fff;transition:transform .15s,box-shadow .15s}
-a:active,button:active{transform:scale(.92);box-shadow:0 0 25px #e3162b}
+h1{
+  font-size:3.2rem;font-style:italic;
+  text-decoration:underline #e3162b
+}
+a,button,code{
+  display:block;width:100%;margin-top:16px;padding:16px;
+  border:0;border-radius:99px;font-size:1.1rem;
+  font-weight:700;text-decoration:none;
+  background:#e3162b;color:#fff;
+  transition:transform .15s,box-shadow .15s
+}
+a:active,button:active{
+  transform:scale(.92);box-shadow:0 0 25px #e3162b
+}
+button:disabled{opacity:.6}
 #next,#copy{background:#fff;color:#000}
-code{user-select:all;font-size:1.5rem}
+code{
+  user-select:all;font-size:1.3rem;
+  overflow-wrap:anywhere
+}
 #fin{animation:entra .5s}
 #aviso.mal{animation:tiembla .4s}
 [hidden]{display:none}
-@keyframes entra{from{opacity:0;transform:scale(.8)}}
-@keyframes tiembla{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes entra{
+  from{opacity:0;transform:scale(.8)}
+}
+@keyframes tiembla{
+  25%{transform:translateX(-10px)}
+  75%{transform:translateX(10px)}
+}
 </style>
 </head>
 <body>
+
 <main>
 <h1>Coke Hub</h1>
+
 <div id="paso">
-<p>Suscríbete a Señor Plata y dale a Siguiente.</p>
-<a id="sub" href="https://www.tiktok.com/@kakatocuenta3" target="_blank">Sub my channel</a>
-<button id="next">Siguiente</button>
-<p id="aviso"></p>
+  <p>Suscríbete a Señor Plata y dale a Siguiente.</p>
+
+  <a id="sub"
+     href="https://www.tiktok.com/@kakatocuenta3"
+     target="_blank"
+     rel="noopener">
+    Sub my channel
+  </a>
+
+  <button id="next">Siguiente</button>
+  <p id="aviso"></p>
 </div>
+
 <div id="fin" hidden>
-<p id="caduca"></p>
-<p>Tu key:</p>
-<code id="key"></code>
-<button id="copy">Copiar key</button>
+  <p id="caduca"></p>
+  <p>Tu key:</p>
+  <code id="key"></code>
+  <button id="copy">Copiar key</button>
 </div>
+
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
-const DIA = 86400000;
-function pintaKey() {
-  const hoy = Math.floor(Date.now() / DIA);
-  const min = Math.ceil(((hoy + 1) * DIA - Date.now()) / 60000);
-  $('key').textContent = 'cocaxd' + (100 + (hoy * 37) % 900);
-  $('caduca').textContent = 'Caduca en ' + Math.floor(min / 60) + ' h ' + (min % 60) + ' min';
-}
-pintaKey();
-setInterval(pintaKey, 30000);
-let abrio = false, salio = 0, listo = false;
-$('sub').onclick = () => { abrio = true; $('aviso').textContent = ''; };
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (abrio) salio = Date.now(); }
-  else if (salio) { if (Date.now() - salio >= 15000) listo = true; salio = 0; }
+
+const SERVER =
+  "https://cokehub-key.amonchud.workers.dev";
+
+let abrio = false;
+let salio = 0;
+let listo = false;
+let expiracion = 0;
+
+$('sub').addEventListener('click', () => {
+  abrio = true;
+  $('aviso').textContent = '';
 });
-$('next').onclick = () => {
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (abrio) salio = Date.now();
+  } else if (salio) {
+    if (Date.now() - salio >= 15000) {
+      listo = true;
+    }
+    salio = 0;
+  }
+});
+
+function actualizarTiempo() {
+  const restante = Math.max(
+    0,
+    expiracion - Date.now()
+  );
+
+  const horas = Math.floor(restante / 3600000);
+  const minutos = Math.floor(
+    (restante % 3600000) / 60000
+  );
+
+  $('caduca').textContent =
+    restante > 0
+      ? `Caduca en ${horas} h ${minutos} min`
+      : 'KEY EXPIRADA';
+}
+
+$('next').addEventListener('click', async () => {
   if (!listo) {
-    const a = $('aviso');
-    a.textContent = 'No te suscribiste, pana. Por favor hazlo, ya que esto ayuda a que pueda crear más scripts. Gracias :)';
-    a.classList.remove('mal'); void a.offsetWidth; a.classList.add('mal');
+    const aviso = $('aviso');
+
+    aviso.textContent =
+      'No te suscribiste, pana. Por favor hazlo, ya que esto ayuda a que pueda crear más scripts. Gracias :)';
+
+    aviso.classList.remove('mal');
+    void aviso.offsetWidth;
+    aviso.classList.add('mal');
     return;
   }
-  pintaKey();
-  $('paso').hidden = true;
-  $('fin').hidden = false;
-};
-$('copy').onclick = () => {
-  const t = document.createElement('textarea');
-  t.value = $('key').textContent;
-  document.body.appendChild(t);
-  t.select();
-  const ok = document.execCommand('copy');
-  t.remove();
-  $('copy').textContent = ok ? '¡Key copiada!' : 'Mantén presionada la key';
-};
+
+  const boton = $('next');
+
+  boton.disabled = true;
+  boton.textContent = 'Generando key...';
+  $('aviso').textContent = '';
+
+  try {
+    const response = await fetch(
+      SERVER + '/generate'
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success ||
+        !data.key || !data.expiresAt) {
+      throw new Error('Server error');
+    }
+
+    $('key').textContent = data.key;
+    expiracion = data.expiresAt;
+
+    actualizarTiempo();
+
+    $('paso').hidden = true;
+    $('fin').hidden = false;
+
+    setInterval(actualizarTiempo, 30000);
+
+  } catch (error) {
+    $('aviso').textContent =
+      'Error conectando con el servidor. Intenta de nuevo.';
+
+    boton.disabled = false;
+    boton.textContent = 'Siguiente';
+  }
+});
+
+$('copy').addEventListener('click', async () => {
+  const texto = $('key').textContent;
+
+  try {
+    await navigator.clipboard.writeText(texto);
+    $('copy').textContent = '¡Key copiada!';
+  } catch {
+    const t = document.createElement('textarea');
+
+    t.value = texto;
+    document.body.appendChild(t);
+    t.select();
+
+    const ok = document.execCommand('copy');
+    t.remove();
+
+    $('copy').textContent = ok
+      ? '¡Key copiada!'
+      : 'Mantén presionada la key';
+  }
+});
 </script>
+
 </body>
 </html>
