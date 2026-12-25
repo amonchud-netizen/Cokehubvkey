@@ -30,13 +30,23 @@ code{user-select:all;font-size:1.5rem}
 <p id="aviso"></p>
 </div>
 <div id="fin" hidden>
+<p id="caduca"></p>
 <p>Tu key:</p>
-<code id="key">cocaxd123</code>
+<code id="key"></code>
 <button id="copy">Copiar key</button>
 </div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
+const DIA = 86400000;
+function pintaKey() {
+  const hoy = Math.floor(Date.now() / DIA);
+  const min = Math.ceil(((hoy + 1) * DIA - Date.now()) / 60000);
+  $('key').textContent = 'cocaxd' + (100 + (hoy * 37) % 900);
+  $('caduca').textContent = 'Caduca en ' + Math.floor(min / 60) + ' h ' + (min % 60) + ' min';
+}
+pintaKey();
+setInterval(pintaKey, 30000);
 let abrio = false, salio = 0, listo = false;
 $('sub').onclick = () => { abrio = true; $('aviso').textContent = ''; };
 document.addEventListener('visibilitychange', () => {
@@ -50,6 +60,7 @@ $('next').onclick = () => {
     a.classList.remove('mal'); void a.offsetWidth; a.classList.add('mal');
     return;
   }
+  pintaKey();
   $('paso').hidden = true;
   $('fin').hidden = false;
 };
