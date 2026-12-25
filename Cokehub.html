@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coke Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;text-align:center;padding:24px}
+main{width:100%;max-width:340px}
+h1{font-size:3.2rem;font-style:italic;text-decoration:underline #e3162b}
+a,button,code{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:99px;font-size:1.1rem;font-weight:700;text-decoration:none;background:#e3162b;color:#fff}
+#next{background:#fff;color:#000}
+code{user-select:all}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Coke Hub</h1>
+<div id="paso">
+<p>Suscríbete a Señor Plata y dale a Siguiente.</p>
+<a id="sub" href="https://www.tiktok.com/@kakatocuenta3" target="_blank">Sub my channel</a>
+<button id="next">Siguiente</button>
+<p id="aviso"></p>
+</div>
+<div id="fin" hidden>
+<p>Tu key:</p>
+<code>cocaxd123</code>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let abrio = false, salio = 0, listo = false;
+$('sub').onclick = () => { abrio = true; $('aviso').textContent = ''; };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (abrio) salio = Date.now(); }
+  else if (salio) { if (Date.now() - salio >= 5000) listo = true; salio = 0; }
+});
+$('next').onclick = () => {
+  if (!listo) { $('aviso').textContent = 'No te suscribiste, pana. Por favor hazlo, ya que esto ayuda a que pueda crear más scripts. Gracias :)'; return; }
+  $('paso').hidden = true;
+  $('fin').hidden = false;
+};
+</script>
+</body>
+</html>
