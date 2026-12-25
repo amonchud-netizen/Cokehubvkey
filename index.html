@@ -7,12 +7,17 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;text-align:center;padding:24px}
-main{width:100%;max-width:340px}
+main{width:100%;max-width:340px;animation:entra .6s}
 h1{font-size:3.2rem;font-style:italic;text-decoration:underline #e3162b}
-a,button,code{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:99px;font-size:1.1rem;font-weight:700;text-decoration:none;background:#e3162b;color:#fff}
-#next{background:#fff;color:#000}
-code{user-select:all}
+a,button,code{display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:99px;font-size:1.1rem;font-weight:700;text-decoration:none;background:#e3162b;color:#fff;transition:transform .15s,box-shadow .15s}
+a:active,button:active{transform:scale(.92);box-shadow:0 0 25px #e3162b}
+#next,#copy{background:#fff;color:#000}
+code{user-select:all;font-size:1.5rem}
+#fin{animation:entra .5s}
+#aviso.mal{animation:tiembla .4s}
 [hidden]{display:none}
+@keyframes entra{from{opacity:0;transform:scale(.8)}}
+@keyframes tiembla{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 </style>
 </head>
 <body>
@@ -26,7 +31,8 @@ code{user-select:all}
 </div>
 <div id="fin" hidden>
 <p>Tu key:</p>
-<code>cocaxd123</code>
+<code id="key">cocaxd123</code>
+<button id="copy">Copiar key</button>
 </div>
 </main>
 <script>
@@ -35,12 +41,26 @@ let abrio = false, salio = 0, listo = false;
 $('sub').onclick = () => { abrio = true; $('aviso').textContent = ''; };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (abrio) salio = Date.now(); }
-  else if (salio) { if (Date.now() - salio >= 5000) listo = true; salio = 0; }
+  else if (salio) { if (Date.now() - salio >= 15000) listo = true; salio = 0; }
 });
 $('next').onclick = () => {
-  if (!listo) { $('aviso').textContent = 'No te suscribiste, pana. Por favor hazlo, ya que esto ayuda a que pueda crear más scripts. Gracias :)'; return; }
+  if (!listo) {
+    const a = $('aviso');
+    a.textContent = 'No te suscribiste, pana. Por favor hazlo, ya que esto ayuda a que pueda crear más scripts. Gracias :)';
+    a.classList.remove('mal'); void a.offsetWidth; a.classList.add('mal');
+    return;
+  }
   $('paso').hidden = true;
   $('fin').hidden = false;
+};
+$('copy').onclick = () => {
+  const t = document.createElement('textarea');
+  t.value = $('key').textContent;
+  document.body.appendChild(t);
+  t.select();
+  const ok = document.execCommand('copy');
+  t.remove();
+  $('copy').textContent = ok ? '¡Key copiada!' : 'Mantén presionada la key';
 };
 </script>
 </body>
